@@ -214,9 +214,9 @@ at dist/_worker.js/chunks/canvaskit_*.mjs
 Sebep: OG görsellerini üreten `canvaskit`, Node API'lerine ihtiyaç duyuyor;
 Workers çalışma zamanında bunlar yok.
 
-**Çözüm depoda var** — `wrangler.jsonc` dosyası yalnızca `assets` tanımlar,
-`main` tanımlamaz. Bu, "beni statik dağıt, Worker çalıştırma" demektir.
-`astro.config.mjs` içinde de `output: 'static'` ve `adapter: undefined`
+**Çözüm depoda var** — `wrangler.jsonc` sayfaları `assets` ile statik dağıtır.
+`main` alanı yalnızca şehir sayacını (`worker/sayac.js`) gösterir; Astro'nun
+SSR çıktısıyla ilgisi yoktur. `astro.config.mjs` içinde de `output: 'static'` ve `adapter: undefined`
 açıkça yazılıdır. Bu üçünü silme.
 
 ### Yine de SSR'a zorlarsa

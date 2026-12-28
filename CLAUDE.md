@@ -85,6 +85,8 @@ API'sine çevir, renkleri bu sitenin tokenlarına çevir, kaynağı kod yorumund
 
 - **React kurma.** Arama modalı dahil her şey vanilla; React runtime'ı ~186 KB.
 - **Veritabanı yok.** İçerik `src/content/` altında MDX + Zod şeması.
+- **Tek sunucu kodu `worker/sayac.js`.** Şehir/indirme sayacı; IP ve kişisel veri
+  yazmaz. Sütun sırasını değiştirme, masaüstü paneli aynı sırayla okuyor.
 - **Tek dil (Türkçe).** i18n routing bilerek açılmadı.
 - **Her kaynak bir yazıya bağlı** (`ilgiliYazi` zorunlu).
 - **Her projede `sinirlar` alanı zorunlu** — "neyi çözemedim" yazılmadan yayınlanmaz.

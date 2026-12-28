@@ -1,0 +1,44 @@
+---
+/**
+ * Şehir ve indirme sayacının tarayıcı tarafı. Sunucu tarafı: worker/sayac.js
+ *
+ * - Ziyaret: siteye dışarıdan gelinen her giriş bir kez sayılır; site içinde
+ *   gezinmek ve sayfayı yenilemek sayılmaz.
+ * - `?il=mersin` ile paylaşılan bağlantı o ilin tanıtımına yazılır.
+ * - `?sayma=1` ile bir kez açılan tarayıcı bir daha sayılmaz (site sahibi için);
+ *   `?sayma=0` geri alır.
+ */
+---
+
+<script>
+  const soru = new URLSearchParams(location.search);
+
+  let sayma = false;
+  try {
+    if (soru.get('sayma') === '1') localStorage.setItem('sayma', '1');
+    if (soru.get('sayma') === '0') localStorage.removeItem('sayma');
+    sayma = localStorage.getItem('sayma') === '1';
+  } catch {
+    // Depolama kapalıysa sayaç yine çalışır.
+  }
+
+  function gonder(tur: 'ziyaret' | 'indirme', yol: string) {
+    if (sayma || navigator.webdriver) return;
+    navigator.sendBeacon?.('/api/sayac', JSON.stringify({ tur, yol, il: soru.get('il') ?? '' }));
+  }
+
+  const sade = (host: string) => host.replace(/^www\./, '');
+  let icerden = false;
+  try {
+    icerden = sade(new URL(document.referrer).hostname) === sade(location.hostname);
+  } catch {
+    // Yönlendiren yok: doğrudan giriş.
+  }
+  const giris = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!icerden && (giris?.type ?? 'navigate') === 'navigate') gonder('ziyaret', location.pathname);
+
+  document.addEventListener('click', (e) => {
+    const bag = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="/indir/"]');
+    if (bag) gonder('indirme', bag.pathname);
+  });
+</script>

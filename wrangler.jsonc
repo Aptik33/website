@@ -1,10 +1,9 @@
 /**
  * Cloudflare dağıtım yapılandırması — STATİK varlık sunumu.
  *
- * Bu site tamamen statiktir: sunucu, SSR, API rotası ve veritabanı yok.
- * `main` alanı bilinçli olarak TANIMSIZ; yalnızca `assets` var. Bu sayede
- * `wrangler deploy` dist/ klasörünü statik dosya olarak yükler, Worker
- * çalıştırmaz.
+ * Sayfaların tamamı statiktir: SSR ve adaptör yok. `main` yalnızca şehir ve
+ * indirme sayacı içindir (worker/sayac.js) ve sadece /api/* isteklerinde ya da
+ * eşleşen dosya bulunamadığında çalışır. Sayaç bozulsa bile sayfalar açılır.
  *
  * NEDEN BU DOSYA VAR: Cloudflare, Astro projesini otomatik algılayıp
  * `@astrojs/cloudflare` adaptörünü ekliyor ve build'i `mode: "server"`
@@ -17,8 +16,15 @@
   "name": "website",
   "compatibility_date": "2026-09-07",
 
+  "main": "./worker/sayac.js",
+
+  // Sayacın yazdığı yer. İlk veriyle kendiliğinden oluşur, veriyi 3 ay saklar.
+  "analytics_engine_datasets": [{ "binding": "SAYAC", "dataset": "site_ziyaret" }],
+
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
 
     // build.format: 'file' kullanıyoruz (blog.html gibi).
     // Bu ayar /blog isteğini blog.html dosyasına eşler.
