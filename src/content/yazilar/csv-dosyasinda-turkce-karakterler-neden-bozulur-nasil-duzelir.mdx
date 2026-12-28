@@ -1,0 +1,92 @@
+---
+baslik: "CSV Dosyasında Türkçe Karakterler Neden Bozulur, Nasıl Düzelir?"
+ozet: "Excel'de açılan CSV dosyasında ş, ğ ve ı yerine anlamsız işaretler görünüyorsa dosya çoğu zaman sağlamdır, yanlış kodlamayla okunmuştur. Excel ve Python için çözüm adımları."
+aramaAciklamasi: "Excel'de açılan CSV dosyasında Türkçe karakterler bozuk mu görünüyor? UTF-8 ve BOM farkı, Excel'de doğru açma adımları ve Python ile doğru kaydetme."
+yayinTarihi: 2026-12-28
+kategori: "otomasyon"
+etiketler: ["Excel", "CSV", "Python", "Türkçe karakter"]
+---
+
+Bir CSV dosyasını Excel'de açınca "Ölçüm" yerine "Ã–lÃ§Ã¼m" görünüyorsa dosya büyük olasılıkla bozulmamıştır. Excel dosyayı yanlış kodlamayla okumuştur. Dosyayı bu haliyle kaydetmeden kapatıp doğru kodlamayla yeniden açmak yeterlidir.
+
+## Harfler neden bozuluyor?
+
+CSV düz metin dosyasıdır ve hangi kodlamayla yazıldığını kendiliğinden söylemez. UTF-8 ile yazılan bir dosya, Windows'un Türkçe kodlaması cp1254 ile okunursa her Türkçe harf iki ayrı işarete dönüşür. Aynı dosyayı iki farklı kodlamayla okuyan küçük bir örnek:
+
+```python
+metin = "Ölçüm: Çağrı Güneş"
+
+with open("deneme.csv", "w", encoding="utf-8") as f:
+    f.write(metin)
+
+with open("deneme.csv", encoding="cp1254") as f:
+    print("Yanlış kodlama:", f.read())
+
+with open("deneme.csv", encoding="utf-8") as f:
+    print("Doğru kodlama: ", f.read())
+```
+
+Çıktısı:
+
+```
+Yanlış kodlama: Ã–lÃ§Ã¼m: Ã‡aÄŸrÄ± GÃ¼neÅŸ
+Doğru kodlama:  Ölçüm: Çağrı Güneş
+```
+
+Dosya iki okumada da aynı, değişen yalnızca okuma biçimi. Bazı harflerde sonuç bozuk yazı değil, hata olur: metinde "Ş" geçerse aynı yanlış okuma Python'da `UnicodeDecodeError` ile durur.
+
+## Excel'de nasıl doğru açılır?
+
+Microsoft'un açıklamasına göre UTF-8 bir CSV, başında BOM (bayt sırası işareti) varsa Excel'de normal şekilde açılır. BOM, dosyanın en başına eklenen üç baytlık bir işarettir. Yoksa dosyaya çift tıklamak yerine içeri aktarmak gerekir:
+
+1. Boş bir çalışma kitabı aç ve **Veri** sekmesine geç.
+2. **Metinden/CSV'den** seçeneğine tıkla. Bazı sürümlerde **Veri Al > Dosyadan** altındadır.
+3. Dosyayı seç. Önizlemede harfler hâlâ bozuksa dosya kaynağı (kodlama) listesinden UTF-8'i seç.
+4. Sütunlar tek hücreye yığıldıysa ayırıcıyı da aynı ekranda değiştir.
+5. Önizleme düzgün görününce **Yükle**'ye tıkla.
+
+## Harfler düzgün ama her şey tek sütunda
+
+Bu ayrı bir sorundur ve kodlamayla ilgisi yoktur, nedeni ayırıcıdır. Excel, CSV'yi çift tıklamayla açarken Windows'un bölge ayarındaki liste ayırıcısını kullanır. Türkçe ayarlarda bu genellikle noktalı virgüldür, bu yüzden virgülle ayrılmış bir dosya tek sütunda görünebilir. Ayırıcıyı içeri aktarma ekranında seçmek, Windows ayarını değiştirmekten daha güvenlidir: bölge ayarı bilgisayardaki diğer programları da etkiler.
+
+## Python ile Excel'de düzgün açılacak CSV nasıl yazılır?
+
+İki ayar iş görür: BOM ekleyen `utf-8-sig` kodlaması ve noktalı virgül ayırıcı. `newline=""` ise Windows'ta satır aralarına boş satır girmesini önler.
+
+```python
+import csv
+
+satirlar = [["Ad", "Şehir", "Gün"], ["Çağrı", "Iğdır", "26"], ["Gülşen", "Şırnak", "24"]]
+
+with open("liste.csv", "w", encoding="utf-8-sig", newline="") as f:
+    csv.writer(f, delimiter=";").writerows(satirlar)
+
+with open("liste.csv", encoding="utf-8-sig", newline="") as f:
+    for satir in csv.reader(f, delimiter=";"):
+        print(satir)
+```
+
+Çıktısı:
+
+```
+['Ad', 'Şehir', 'Gün']
+['Çağrı', 'Iğdır', '26']
+['Gülşen', 'Şırnak', '24']
+```
+
+Okurken de `utf-8-sig` kullanmak iyi bir alışkanlıktır. Dosyada BOM varsa atlar, yoksa normal UTF-8 gibi okur. Düz `utf-8` ile okunursa BOM ilk sütunun adına yapışır: "Ad" yerine `\ufeffAd` gelir ve sütunu adıyla arayan kod onu bulamaz.
+
+## Kısa özet
+
+- **Harfler bozuk:** kodlama yanlış. İçeri aktarırken UTF-8'i seç.
+- **Her şey tek sütunda:** ayırıcı yanlış. Virgül ile noktalı virgülü kontrol et.
+- **Dosyayı sen üretiyorsan:** `utf-8-sig` ve noktalı virgülle yaz.
+
+## Kaynaklar
+
+Bu rehber yapay zekâ desteğiyle, aşağıdaki resmî belgelere dayanılarak hazırlandı. Kod çıktıları Python 3.13.3 ile alındı. Excel adımları belgelerden aktarıldı, menü adları sürüme göre değişebilir.
+
+- [Microsoft: CSV UTF-8 dosyalarını Excel'de düzgün açma](https://support.microsoft.com/tr-tr/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032)
+- [Microsoft: Metin ve CSV dosyalarını içeri veya dışarı aktarma](https://support.microsoft.com/tr-tr/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba)
+- [Python belgeleri: Unicode](https://docs.python.org/3/howto/unicode.html)
+- [Python belgeleri: csv modülü](https://docs.python.org/3/library/csv.html)
