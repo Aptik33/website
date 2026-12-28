@@ -10,6 +10,7 @@ on:
 permissions:
   contents: read
   issues: write # sorun bulunursa issue açabilsin
+  actions: write # aşağıdaki "açık tut" adımı için
 
 jobs:
   denetim:
@@ -17,6 +18,15 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # GitHub, 60 gün commit gelmeyen depoda zamanlanmış işleri kapatıyor
+      # (Kasım 2026'da oldu, kimse fark etmedi). Her çalışmada kendini yeniden
+      # etkinleştirerek bu sayacı sıfırlar.
+      - name: Zamanlanmış denetimi açık tut
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/haftalik-denetim.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -36,6 +46,7 @@ jobs:
         id: guvenlik
         continue-on-error: true
         run: |
+          set -o pipefail # yoksa tee hatayı yutuyor, açık bulunsa da adım geçiyor
           npm ci --no-fund --no-audit
           npm audit --audit-level=high 2>&1 | tee -a denetim.txt
 
@@ -43,13 +54,14 @@ jobs:
         id: derleme
         continue-on-error: true
         run: |
+          set -o pipefail
           npx astro check 2>&1 | tail -5 | tee -a denetim.txt
           npm run build 2>&1 | tail -5 | tee -a denetim.txt
         env:
           PUBLIC_SITE_URL: https://abdullaheryetkin.com.tr
 
       - name: Sorun varsa issue aç
-        if: steps.denetim.outcome == 'failure' || steps.derleme.outcome == 'failure'
+        if: steps.denetim.outcome == 'failure' || steps.guvenlik.outcome == 'failure' || steps.derleme.outcome == 'failure'
         uses: actions/github-script@v7
         with:
           script: |

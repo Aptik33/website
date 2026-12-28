@@ -22,6 +22,19 @@ const kaynaklar = (await getCollection('kaynaklar'))
   .sort((a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf())
   .slice(0, 2);
 
+// Yalnızca yayında içeriği olan kategoriler gösterilir; ilk içerik eklenince
+// kategori kendiliğinden geri gelir.
+const doluKategoriler = new Set(
+  [
+    ...(await getCollection('projeler', ({ data }) => !data.taslak)),
+    ...(await getCollection('yazilar', ({ data }) => !data.taslak)),
+    ...(await getCollection('kaynaklar')),
+  ].map((i) => i.data.kategori)
+);
+const kategoriler = Object.entries(KATEGORILER).filter(([anahtar]) =>
+  doluKategoriler.has(anahtar as keyof typeof KATEGORILER)
+);
+
 const stack = [
   'Python', 'pandas', 'React', 'Vite', 'Electron', 'Ollama',
   'Yerel LLM', 'Astro', 'TypeScript', 'Excel', 'SQL', 'Otomasyon',
@@ -98,10 +111,13 @@ const jsonLd = {
     </div>
    </div>
 
-    {/* Dört içerik sütunu */}
-    <ul class="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Yazdığım konular">
+    {/* İçerik sütunları */}
+    <ul
+      class:list={['mt-16 grid gap-3 sm:grid-cols-2', kategoriler.length === 3 && 'lg:grid-cols-3', kategoriler.length > 3 && 'lg:grid-cols-4']}
+      aria-label="Yazdığım konular"
+    >
       {
-        Object.entries(KATEGORILER).map(([anahtar, k]) => (
+        kategoriler.map(([anahtar, k]) => (
           <li
             class="kutu kart-spot p-4 flex items-center gap-3"
             style={`--kat: var(--kat-${anahtar}); --spot-renk: color-mix(in srgb, var(--kat-${anahtar}) 12%, transparent);`}
