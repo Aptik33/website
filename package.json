@@ -34,5 +34,8 @@
     "node": ">=20"
   },
   "description": "Abdullah Eryetkin — santiye muhasebesi, otomasyon ve yerel yapay zeka uzerine kisisel site",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "vite": "^6.4.6"
+  }
 }
