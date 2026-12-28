@@ -36,6 +36,8 @@ const yazilar = defineCollection({
   schema: z.object({
     baslik: z.string().max(80),
     ozet: z.string().min(40).max(220),
+    // Yalnızca arama sonuçları ve paylaşım önizlemesi için; yoksa ozet kullanılır.
+    aramaAciklamasi: z.string().min(110).max(160).optional(),
     yayinTarihi: z.coerce.date(),
     guncellemeTarihi: z.coerce.date().optional(),
     kategori,
@@ -51,6 +53,8 @@ const kaynaklar = defineCollection({
   schema: z.object({
     baslik: z.string().max(70),
     aciklama: z.string().min(40).max(220),
+    // Yalnızca arama sonuçları ve paylaşım önizlemesi için; yoksa aciklama kullanılır.
+    aramaAciklamasi: z.string().min(110).max(160).optional(),
     kategori,
     dosyaAdi: z.string(),
     dosyaBoyutu: z.number().int().positive(), // bayt

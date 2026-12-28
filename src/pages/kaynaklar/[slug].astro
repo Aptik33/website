@@ -38,7 +38,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout baslik={d.baslik} aciklama={d.aciklama} tur="article" jsonLd={jsonLd} ogYol={`/og/kaynaklar/${kaynak.id}.png`}>
+<BaseLayout baslik={d.baslik} aciklama={d.aramaAciklamasi ?? d.aciklama} tur="article" jsonLd={jsonLd} ogYol={`/og/kaynaklar/${kaynak.id}.png`}>
   <article class="mx-auto max-w-6xl px-5 pt-12">
     <nav class="font-[var(--font-mono)] text-xs mb-6" style="color: var(--text-muted);" aria-label="Konum">
       <a href="/kaynaklar" class="hover:text-[var(--accent)]">kaynaklar</a> / <span>{kaynak.id}</span>

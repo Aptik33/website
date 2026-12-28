@@ -45,7 +45,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout baslik={d.baslik} aciklama={d.ozet} tur="article" jsonLd={jsonLd} ogYol={`/og/blog/${yazi.id}.png`}>
+<BaseLayout baslik={d.baslik} aciklama={d.aramaAciklamasi ?? d.ozet} tur="article" jsonLd={jsonLd} ogYol={`/og/blog/${yazi.id}.png`}>
   <article class="mx-auto max-w-6xl px-5 pt-12">
     <header class="max-w-3xl">
       <nav class="font-[var(--font-mono)] text-xs mb-6" style="color: var(--text-muted);" aria-label="Konum">
