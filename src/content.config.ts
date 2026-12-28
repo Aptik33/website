@@ -1,7 +1,7 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const kategori = z.enum(['ai', 'otomasyon', 'muhasebe', 'donanim']);
+const kategori = z.enum(['ai', 'otomasyon', 'muhasebe', 'donanim', 'teknoloji']);
 
 /* ---------------- Projeler ---------------- */
 const projeler = defineCollection({

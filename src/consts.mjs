@@ -44,6 +44,7 @@ export const KATEGORILER = {
   otomasyon: { ad: 'Otomasyon', renk: '#F5A524' },
   muhasebe: { ad: 'Muhasebe & Excel', renk: '#34D399' },
   donanim: { ad: 'Donanım & Oyun', renk: '#60A5FA' },
+  teknoloji: { ad: 'Teknoloji', renk: '#F472B6' },
 };
 
 export const NAV = [
