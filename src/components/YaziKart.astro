@@ -1,42 +1,47 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import KategoriRozet from './KategoriRozet.astro';
+import Kapak from './Kapak.astro';
 import { tarihTR, okumaSuresi } from '../lib/utils';
 
 interface Props {
   yazi: CollectionEntry<'yazilar'>;
+  /** Ana sayfadaki en yeni yazı: daha büyük başlık, ilk açılış animasyonu. */
+  buyuk?: boolean;
+  /** Başlık düzeyi — liste sayfalarında h1'den sonra h2 gelmeli. */
+  baslikEtiketi?: 'h2' | 'h3';
 }
 
-const { yazi } = Astro.props;
+const { yazi, buyuk = false, baslikEtiketi: Baslik = 'h3' } = Astro.props;
 const d = yazi.data;
 ---
 
 <article
-  class="kutu kart-spot kat-serit p-6 flex flex-col h-full"
+  class="kutu kart-spot flex flex-col h-full"
   style={`--kat: var(--kat-${d.kategori});`}
-  data-reveal
+  data-reveal={buyuk ? undefined : true}
+  data-giris={buyuk ? true : undefined}
 >
-  <div class="flex items-center gap-2 flex-wrap mb-4">
-    <KategoriRozet kategori={d.kategori} />
-    <span class="etiket">{okumaSuresi(yazi.body ?? '')} dk</span>
-  </div>
+  <Kapak yazi={yazi} class={buyuk ? 'kapak-buyuk' : undefined} />
 
-  <h3 class="text-lg leading-snug">
-    <a
-      href={`/blog/${yazi.id}`}
-      class="transition-colors hover:text-[var(--accent)] after:absolute after:inset-0"
-    >
-      {d.baslik}
-      <span class="sr-only"> — yazıyı oku</span>
-    </a>
-  </h3>
+  <div class:list={['flex flex-col flex-1', buyuk ? 'p-5 sm:p-7' : 'p-5']}>
+    <div class="flex items-center gap-x-3 gap-y-2 flex-wrap mb-3">
+      <KategoriRozet kategori={d.kategori} />
+      <span class="font-[var(--font-mono)] text-xs" style="color: var(--text-soluk);">
+        <time datetime={d.yayinTarihi.toISOString()}>{tarihTR(d.yayinTarihi)}</time> · {okumaSuresi(yazi.body ?? '')} dk
+      </span>
+    </div>
 
-  <p class="mt-2.5 text-sm flex-1" style="color: var(--text-muted);">{d.ozet}</p>
+    <Baslik class:list={['leading-snug', buyuk ? 'text-2xl sm:text-3xl' : 'text-lg']}>
+      <a
+        href={`/blog/${yazi.id}`}
+        class="transition-colors hover:text-[var(--accent)] after:absolute after:inset-0"
+      >
+        {d.baslik}
+        <span class="sr-only"> — yazıyı oku</span>
+      </a>
+    </Baslik>
 
-  <div class="mt-5 pt-4 border-t flex items-center justify-between gap-3" style="border-color: var(--border);">
-    <p class="font-[var(--font-mono)] text-xs" style="color: var(--text-soluk);">
-      <time datetime={d.yayinTarihi.toISOString()}>{tarihTR(d.yayinTarihi)}</time>
-    </p>
-    <span class="font-[var(--font-mono)] text-xs" style="color: var(--accent);" aria-hidden="true">→</span>
+    <p class:list={['mt-2.5', buyuk ? 'text-base' : 'text-sm']} style="color: var(--text-muted);">{d.ozet}</p>
   </div>
 </article>

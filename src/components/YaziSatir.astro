@@ -1,0 +1,30 @@
+---
+/** Yazının dar hali: küçük kapak + başlık. Ana sayfadaki "son yazılar" sütununda kullanılır. */
+import type { CollectionEntry } from 'astro:content';
+import Kapak from './Kapak.astro';
+import { KATEGORILER } from '../consts.mjs';
+import { tarihTR } from '../lib/utils';
+
+interface Props {
+  yazi: CollectionEntry<'yazilar'>;
+  /** Sayfanın altındaysa açılışta değil, görününce canlanır. */
+  gec?: boolean;
+}
+const { yazi, gec = false } = Astro.props;
+const d = yazi.data;
+---
+
+<article class="kutu kart-spot flex items-center gap-4 p-3 flex-1" data-giris={gec ? undefined : true} data-reveal={gec ? true : undefined}>
+  <Kapak yazi={yazi} kucuk />
+  <div class="min-w-0">
+    <h3 class="text-base leading-snug">
+      <a href={`/blog/${yazi.id}`} class="transition-colors hover:text-[var(--accent)] after:absolute after:inset-0">
+        {d.baslik}
+      </a>
+    </h3>
+    <p class="mt-1.5 text-xs" style="color: var(--text-soluk);">
+      <span style={`color: var(--kat-${d.kategori});`}>{KATEGORILER[d.kategori].ad}</span> ·
+      <time datetime={d.yayinTarihi.toISOString()}>{tarihTR(d.yayinTarihi)}</time>
+    </p>
+  </div>
+</article>

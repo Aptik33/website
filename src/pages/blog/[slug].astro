@@ -1,15 +1,16 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Basliklar from '../../components/Basliklar.astro';
 import KategoriRozet from '../../components/KategoriRozet.astro';
+import YaziSatir from '../../components/YaziSatir.astro';
 import Yorumlar from '../../components/Yorumlar.astro';
-import { SITE } from '../../consts.mjs';
+import { KATEGORILER, SITE } from '../../consts.mjs';
+import { yayindakiYazilar } from '../../lib/yazilar';
 import { tarihTR, okumaSuresi, slugify, boyutFormat } from '../../lib/utils';
 
 export async function getStaticPaths() {
-  const yazilar = (await getCollection('yazilar', ({ data }) => !data.taslak)).sort(
-    (a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf()
-  );
+  const yazilar = await yayindakiYazilar();
 
   // "Diğer yazılar" listesi de burada hesaplanıp props ile taşınıyor;
   // aksi halde her sayfa için getCollection ikinci kez çağrılıyordu.
@@ -46,10 +47,11 @@ const jsonLd = {
 ---
 
 <BaseLayout baslik={d.baslik} aciklama={d.aramaAciklamasi ?? d.ozet} tur="article" jsonLd={jsonLd} ogYol={`/og/blog/${yazi.id}.png`}>
-  <article class="mx-auto max-w-6xl px-5 pt-12">
+  <article class="mx-auto max-w-6xl px-5 pt-8 sm:pt-12">
     <header class="max-w-3xl">
       <nav class="font-[var(--font-mono)] text-xs mb-6" style="color: var(--text-muted);" aria-label="Konum">
-        <a href="/blog" class="hover:text-[var(--accent)]">blog</a> / <span>{yazi.id}</span>
+        <a href="/blog" class="hover:text-[var(--accent)]">blog</a> /{' '}
+        <a href={'/blog/konu/' + d.kategori} class="hover:text-[var(--accent)]">{KATEGORILER[d.kategori].ad}</a>
       </nav>
 
       <div class="flex flex-wrap items-center gap-2 mb-5">
@@ -69,26 +71,25 @@ const jsonLd = {
       <p class="mt-5 text-lg" style="color: var(--text-muted);">{d.ozet}</p>
     </header>
 
-    <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-14 items-start">
+    <div class="mt-8 lg:mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-14 items-start">
+      {toc.length > 1 && (
+        <details class="kutu icindekiler lg:hidden">
+          <summary>İçindekiler ({toc.length} başlık)</summary>
+          <Basliklar liste={toc} class="px-4 pb-4" />
+        </details>
+      )}
+
       <div class="yazi" data-pagefind-body>
         <Content />
       </div>
 
-      <aside class="lg:sticky lg:top-24 order-first lg:order-none">
+      <aside class="lg:sticky lg:top-24">
         {toc.length > 1 && (
-          <nav class="kutu p-4 mb-4" aria-label="İçindekiler">
+          <nav class="kutu p-4 mb-4 hidden lg:block" aria-label="İçindekiler">
             <p class="font-[var(--font-mono)] text-xs uppercase tracking-wider mb-3" style="color: var(--text-muted);">
               İçindekiler
             </p>
-            <ol class="space-y-1.5 text-sm">
-              {toc.map((h) => (
-                <li style={h.depth === 3 ? 'padding-left: 0.9rem' : ''}>
-                  <a href={'#' + h.slug} class="hover:text-[var(--accent)]" style="color: var(--text-muted);">
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <Basliklar liste={toc} />
           </nav>
         )}
 
@@ -124,14 +125,7 @@ const jsonLd = {
       <section class="mt-16">
         <h2 class="text-xl mb-5">Bunları da okuyabilirsin</h2>
         <div class="grid gap-4 md:grid-cols-2">
-          {digerleri.map((y) => (
-            <a href={'/blog/' + y.id} class="kutu kutu-hover p-4 block">
-              <p class="font-[var(--font-mono)] text-xs mb-2" style="color: var(--text-muted);">
-                {tarihTR(y.data.yayinTarihi)}
-              </p>
-              <p class="font-medium">{y.data.baslik}</p>
-            </a>
-          ))}
+          {digerleri.map((y) => <YaziSatir yazi={y} gec />)}
         </div>
       </section>
     )}

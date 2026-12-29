@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import YaziListesi from '../../../components/YaziListesi.astro';
+import { sayfaSayisi, yayindakiYazilar } from '../../../lib/yazilar';
+
+/** İlk sayfa /blog adresinde; burada yalnızca 2 ve sonrası üretilir. */
+export async function getStaticPaths() {
+  const tumu = await yayindakiYazilar();
+  return Array.from({ length: sayfaSayisi(tumu.length) - 1 }, (_, i) => ({
+    params: { no: String(i + 2) },
+    props: { tumu, no: i + 2 },
+  }));
+}
+
+const { tumu, no } = Astro.props;
+---
+
+<BaseLayout baslik={`Blog, sayfa ${no}`} aciklama={`Yapay zekâ, teknoloji ve otomasyon üzerine yazdığım yazıların listesi, sayfa ${no}.`}>
+  <YaziListesi tumu={tumu} no={no} />
+</BaseLayout>

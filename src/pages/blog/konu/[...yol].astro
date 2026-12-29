@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import YaziListesi from '../../../components/YaziListesi.astro';
+import { doluKonular, sayfaSayisi, yayindakiYazilar } from '../../../lib/yazilar';
+
+/** /blog/konu/ai · /blog/konu/ai/2 … */
+export async function getStaticPaths() {
+  const tumu = await yayindakiYazilar();
+  return doluKonular(tumu).flatMap((k) =>
+    Array.from({ length: sayfaSayisi(k.sayi) }, (_, i) => ({
+      params: { yol: i ? `${k.anahtar}/${i + 1}` : k.anahtar },
+      props: { tumu, konu: k, no: i + 1 },
+    }))
+  );
+}
+
+const { tumu, konu, no } = Astro.props;
+---
+
+<BaseLayout
+  baslik={`${konu.ad} yazıları${no > 1 ? `, sayfa ${no}` : ''}`}
+  aciklama={`${konu.ad} konusunda yazdığım ${konu.sayi} yazının listesi${no > 1 ? `, sayfa ${no}` : ''}.`}
+  noIndex={konu.sayi < 3}
+>
+  <YaziListesi tumu={tumu} konu={konu.anahtar} no={no} />
+</BaseLayout>

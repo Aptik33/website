@@ -1,0 +1,68 @@
+---
+/** Blog, konu ve devam sayfalarının ortak gövdesi: konu düğmeleri + kartlar + sayfalama. */
+import SayfaBasligi from './SayfaBasligi.astro';
+import YaziKart from './YaziKart.astro';
+import { doluKonular, sayfaSayisi, SAYFA_BOYU, type Konu, type Yazi } from '../lib/yazilar';
+
+interface Props {
+  tumu: Yazi[];
+  konu?: Konu;
+  no?: number;
+}
+
+const { tumu, konu, no = 1 } = Astro.props;
+const konular = doluKonular(tumu);
+const liste = konu ? tumu.filter((y) => y.data.kategori === konu) : tumu;
+const toplam = sayfaSayisi(liste.length);
+const gorunen = liste.slice((no - 1) * SAYFA_BOYU, no * SAYFA_BOYU);
+
+const adres = (n: number) =>
+  konu ? `/blog/konu/${konu}${n > 1 ? `/${n}` : ''}` : n > 1 ? `/blog/sayfa/${n}` : '/blog';
+
+const dugmeler = [
+  { ad: 'Tümü', sayi: tumu.length, href: '/blog', secili: !konu, renk: 'var(--accent)' },
+  ...konular.map((k) => ({
+    ad: k.ad,
+    sayi: k.sayi,
+    href: `/blog/konu/${k.anahtar}`,
+    secili: k.anahtar === konu,
+    renk: `var(--kat-${k.anahtar})`,
+  })),
+];
+---
+
+<SayfaBasligi
+  sik
+  ustBaslik="Notlar"
+  baslik={konu ? konular.find((k) => k.anahtar === konu)!.ad : 'Blog'}
+  aciklama={konu
+    ? undefined
+    : 'İddia değil ölçüm yazmaya çalışıyorum. Bir şeyin neden işe yaradığını ya da neden yaramadığını anlatmadan geçmiyorum.'}
+/>
+
+<div class="mx-auto max-w-6xl px-5">
+  <nav class="flex flex-wrap gap-2 mb-8" aria-label="Konular">
+    {
+      dugmeler.map((b) => (
+        <a href={b.href} class="konu-dugme" style={`--kat: ${b.renk};`} aria-current={b.secili ? 'page' : undefined}>
+          {b.ad}
+          <span class="konu-sayi">{b.sayi}</span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {gorunen.map((y) => <YaziKart yazi={y} baslikEtiketi="h2" />)}
+  </div>
+
+  {
+    toplam > 1 && (
+      <nav class="mt-12 flex items-center justify-between gap-4" aria-label="Sayfalar">
+        {no > 1 ? <a href={adres(no - 1)} rel="prev" class="buton buton-ikincil text-sm">← Daha yeni</a> : <span />}
+        <span class="text-sm tabular-nums" style="color: var(--text-muted);">Sayfa {no} / {toplam}</span>
+        {no < toplam ? <a href={adres(no + 1)} rel="next" class="buton buton-ikincil text-sm">Daha eski →</a> : <span />}
+      </nav>
+    )
+  }
+</div>

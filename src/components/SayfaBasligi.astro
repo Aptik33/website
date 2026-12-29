@@ -3,12 +3,14 @@ interface Props {
   baslik: string;
   aciklama?: string;
   ustBaslik?: string;
+  /** Altında hemen liste gelen sayfalarda boşluklar daralır. */
+  sik?: boolean;
 }
 
-const { baslik, aciklama, ustBaslik } = Astro.props;
+const { baslik, aciklama, ustBaslik, sik = false } = Astro.props;
 ---
 
-<div class="mx-auto max-w-6xl px-5 pt-20 pb-12">
+<div class:list={['mx-auto max-w-6xl px-5', sik ? 'pt-12 pb-8' : 'pt-20 pb-12']}>
   {
     ustBaslik && (
       <p class="mono-etiket mb-4 flex items-center gap-3" data-reveal>

@@ -64,11 +64,11 @@ export default defineConfig({
     mdx(),
     sitemap({
       /**
-       * Etiket sayfaları sitemap'e girmiyor: gezinme amaçlı sayfalar,
+       * Etiket, konu ve devam sayfaları sitemap'e girmiyor: gezinme amaçlı sayfalar,
        * içerikleri zaten yazı sayfalarında var. Google onları iç
        * bağlantılardan zaten buluyor.
        */
-      filter: (sayfa) => !sayfa.includes('/404') && !sayfa.includes('/blog/etiket/'),
+      filter: (sayfa) => !sayfa.includes('/404') && !/\/blog\/(etiket|konu|sayfa)\//.test(sayfa),
 
       serialize(oge) {
         const yol = new URL(oge.url).pathname.replace(/\/$/, '') || '/';

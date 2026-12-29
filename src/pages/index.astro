@@ -3,42 +3,26 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjeKart from '../components/ProjeKart.astro';
 import YaziKart from '../components/YaziKart.astro';
+import YaziSatir from '../components/YaziSatir.astro';
 import KaynakKart from '../components/KaynakKart.astro';
 import BolumBasligi from '../components/BolumBasligi.astro';
 import Terminal from '../components/Terminal.astro';
 import ProfilKarti from '../components/ProfilKarti.astro';
-import { SITE, KATEGORILER } from '../consts.mjs';
+import { SITE } from '../consts.mjs';
+import { doluKonular, yayindakiYazilar } from '../lib/yazilar';
 
 const projeler = (await getCollection('projeler', ({ data }) => !data.taslak))
   .filter((p) => p.data.oneCikan)
   .sort((a, b) => b.data.tarih.valueOf() - a.data.tarih.valueOf())
   .slice(0, 2);
 
-const yazilar = (await getCollection('yazilar', ({ data }) => !data.taslak))
-  .sort((a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf())
-  .slice(0, 3);
+const yazilar = await yayindakiYazilar();
+const [enYeni, ...sonrakiler] = yazilar;
+const konular = doluKonular(yazilar);
 
 const kaynaklar = (await getCollection('kaynaklar'))
   .sort((a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf())
   .slice(0, 2);
-
-// Yalnızca yayında içeriği olan kategoriler gösterilir; ilk içerik eklenince
-// kategori kendiliğinden geri gelir.
-const doluKategoriler = new Set(
-  [
-    ...(await getCollection('projeler', ({ data }) => !data.taslak)),
-    ...(await getCollection('yazilar', ({ data }) => !data.taslak)),
-    ...(await getCollection('kaynaklar')),
-  ].map((i) => i.data.kategori)
-);
-const kategoriler = Object.entries(KATEGORILER).filter(([anahtar]) =>
-  doluKategoriler.has(anahtar as keyof typeof KATEGORILER)
-);
-
-const stack = [
-  'Python', 'pandas', 'React', 'Vite', 'Electron', 'Ollama',
-  'Yerel LLM', 'Astro', 'TypeScript', 'Excel', 'SQL', 'Otomasyon',
-];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -60,147 +44,89 @@ const jsonLd = {
 ---
 
 <BaseLayout baslik={SITE.title} aciklama={SITE.description} jsonLd={jsonLd}>
-  {/* ═══════════ GİRİŞ ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 pt-20 pb-16 sm:pt-24 sm:pb-20" aria-labelledby="giris-baslik">
-   <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-14 items-center">
-    <div class="min-w-0">
-    <div
-      class="inline-flex items-center gap-2.5 mb-8 pl-2 pr-3.5 py-1.5 rounded-full border"
-      style="border-color: var(--border); background: var(--surface);"
-      data-giris
-    >
-      <span class="relative flex w-2 h-2" aria-hidden="true">
-        <span class="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" style="background: var(--kat-ai);"></span>
-        <span class="relative inline-flex w-2 h-2 rounded-full" style="background: var(--kat-ai);"></span>
-      </span>
-      <span class="font-[var(--font-mono)] text-xs" style="color: var(--text-muted);">
-        Yazılım · otomasyon · yerel yapay zekâ
-      </span>
+  {/* ═══════════ GİRİŞ — kısa tutulur ki en yeni yazı ilk ekranda görünsün ═══════════ */}
+  <section class="mx-auto max-w-6xl px-5 pt-8 pb-8 sm:pt-14 sm:pb-10" aria-labelledby="giris-baslik">
+    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:items-end">
+      <h1 id="giris-baslik" class="giris-baslik" data-giris>
+        Tekrar eden iş süreçlerini
+        <span class="gradyan-metin">yazılıma devrediyorum</span><span class="imlec" aria-hidden="true"></span>
+      </h1>
+
+      <div data-giris>
+        <p style="color: var(--text-muted);">
+          Yeni yapay zekâ modellerini ve cihazları, yazdığım araçları,
+          <strong style="color: var(--text);">ölçtüğüm sonuçları</strong> ve
+          <strong style="color: var(--text);">çözemediklerimi</strong> yazıyorum.
+        </p>
+        <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <a href="/projeler" class="baglanti py-1">Projelerim →</a>
+          <a href="/hakkimda" class="baglanti py-1">Hakkımda →</a>
+        </p>
+      </div>
     </div>
-
-    <h1 id="giris-baslik" class="max-w-[19ch] sm:max-w-[20ch]" data-giris>
-      Tekrar eden iş süreçlerini
-      <span class="gradyan-metin">yazılıma devrediyorum</span><span class="imlec" aria-hidden="true"></span>
-    </h1>
-
-    <p class="mt-7 max-w-2xl text-lg" style="color: var(--text-muted);" data-giris>
-      Python, Electron ve kendi bilgisayarımda çalışan yapay zekâ modelleriyle araçlar yazıyorum:
-      veri kontrolü, otomasyon, bulut bağımlılığı olmayan masaüstü uygulamaları. Çözdüğüm
-      problemleri şantiye ve muhasebe tarafından tanıyorum — asıl yaptığım iş yazılım.
-      Burada projeleri, <strong style="color: var(--text);">ölçtüğüm sonuçları</strong> ve
-      <strong style="color: var(--text);">çözemediklerimi</strong> yazıyorum.
-    </p>
-
-    <div class="mt-9 flex flex-wrap gap-3" data-giris>
-      <a href="/projeler" class="buton buton-birincil">
-        Projelere bak
-        <span aria-hidden="true">→</span>
-      </a>
-      <a href="/hakkimda" class="buton buton-ikincil">Hakkımda</a>
-    </div>
-    </div>
-
-    {/* Sağ sütun: yazdığım aracın gerçek çıktısı */}
-    <div class="min-w-0" data-giris>
-      <p class="mono-etiket mb-3">Yazdığım araç · canlı çıktı</p>
-      <Terminal />
-      <p class="mt-3 text-xs" style="color: var(--text-soluk);">
-        <a href="/kaynaklar/puantaj-kontrol-paketi" class="baglanti">kontrol.py</a> — örnek veriyle
-        gerçek çalıştırma çıktısı, indirilebilir.
-      </p>
-    </div>
-   </div>
-
-    {/* İçerik sütunları */}
-    <ul
-      class:list={['mt-16 grid gap-3 sm:grid-cols-2', kategoriler.length === 3 && 'lg:grid-cols-3', kategoriler.length > 3 && 'lg:grid-cols-4']}
-      aria-label="Yazdığım konular"
-    >
-      {
-        kategoriler.map(([anahtar, k]) => (
-          <li
-            class="kutu kart-spot p-4 flex items-center gap-3"
-            style={`--kat: var(--kat-${anahtar}); --spot-renk: color-mix(in srgb, var(--kat-${anahtar}) 12%, transparent);`}
-            data-giris
-          >
-            <span
-              class="w-1.5 h-1.5 rounded-full shrink-0"
-              style={`background: var(--kat-${anahtar}); box-shadow: 0 0 12px var(--kat-${anahtar});`}
-              aria-hidden="true"
-            />
-            <span class="text-sm font-medium">{k.ad}</span>
-          </li>
-        ))
-      }
-    </ul>
   </section>
 
-  {/* ═══════════ TEKNOLOJİ ŞERİDİ ═══════════ */}
-  <div
-    class="serit-kap relative overflow-hidden border-y py-4"
-    style="border-color: var(--border); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);"
-    aria-hidden="true"
-  >
-    <div class="serit gap-10">
-      {
-        [0, 1].map(() =>
-          stack.map((s) => (
-            <span class="font-[var(--font-mono)] text-sm flex items-center gap-10 shrink-0" style="color: var(--text-soluk);">
-              {s}
-              <span style="color: var(--accent); opacity: 0.5;">/</span>
-            </span>
-          ))
-        )
-      }
+  {/* ═══════════ YAZILAR ═══════════ */}
+  <section class="mx-auto max-w-6xl px-5 pb-12" aria-labelledby="yazilar-baslik">
+    <h2 id="yazilar-baslik" class="sr-only">Son yazılar</h2>
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      {enYeni && <YaziKart yazi={enYeni} buyuk />}
+      <div class="flex flex-col gap-4">
+        {sonrakiler.slice(0, 4).map((y) => <YaziSatir yazi={y} />)}
+      </div>
     </div>
-  </div>
-  <p class="sr-only">Kullandığım teknolojiler: {stack.join(', ')}.</p>
+
+    <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Konular" data-reveal>
+      {konular.map((k) => (
+        <a href={`/blog/konu/${k.anahtar}`} class="konu-dugme" style={`--kat: var(--kat-${k.anahtar});`}>
+          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--kat);" aria-hidden="true"></span>
+          {k.ad}
+        </a>
+      ))}
+      <a href="/blog" class="baglanti text-sm py-2 sm:ml-auto">Tüm yazılar →</a>
+    </nav>
+  </section>
 
   {/* ═══════════ PROJELER ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="projeler-baslik">
+  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="projeler-baslik">
     <BolumBasligi no="01" baslik="Öne çıkan projeler" href="/projeler" id="projeler-baslik" />
     <div class="grid gap-4 md:grid-cols-2">
       {projeler.map((p) => <ProjeKart proje={p} vurgulu />)}
     </div>
   </section>
 
-  {/* ═══════════ YAZILAR ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="yazilar-baslik">
-    <BolumBasligi no="02" baslik="Son yazılar" href="/blog" id="yazilar-baslik" />
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {yazilar.map((y) => <YaziKart yazi={y} />)}
-    </div>
-  </section>
-
   {/* ═══════════ KAYNAKLAR ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="kaynaklar-baslik">
-    <BolumBasligi no="03" baslik="İndirilebilir kaynaklar" href="/kaynaklar" id="kaynaklar-baslik" />
+  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="kaynaklar-baslik">
+    <BolumBasligi no="02" baslik="İndirilebilir kaynaklar" href="/kaynaklar" id="kaynaklar-baslik" />
+    <p class="-mt-2 mb-6 max-w-2xl text-sm" style="color: var(--text-muted);" data-reveal>
+      Buradaki her dosya, onu anlatan bir yazıya bağlı. Dosyayı indirmeden önce neyi nasıl
+      yaptığını okuyabilirsin.
+    </p>
 
-    <div class="grid gap-4 lg:grid-cols-3">
-      {kaynaklar.map((k) => <KaynakKart kaynak={k} />)}
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="grid gap-4 min-w-0">
+        {kaynaklar.map((k) => <KaynakKart kaynak={k} />)}
+      </div>
 
-      <div
-        class="kutu p-6 flex flex-col justify-center"
-        style="background: linear-gradient(150deg, var(--accent-soft), transparent 70%), var(--surface); border-color: color-mix(in srgb, var(--accent) 28%, var(--border));"
-        data-reveal
-      >
-        <p class="mono-etiket mb-3" style="color: var(--accent);">Kural</p>
-        <p class="text-sm" style="color: var(--text-muted);">
-          Buradaki her dosya, onu anlatan bir yazıya bağlı. Dosyayı indirmeden önce neyi nasıl
-          yaptığını okuyabilirsin — kopyala-yapıştır bir script deposu değil.
+      {/* Yazdığım aracın gerçek çıktısı */}
+      <div class="min-w-0" data-reveal>
+        <Terminal />
+        <p class="mt-3 text-xs" style="color: var(--text-soluk);">
+          <a href="/kaynaklar/puantaj-kontrol-paketi" class="baglanti">kontrol.py</a> örnek veriyle
+          çalıştırıldığında çıkan gerçek çıktı.
         </p>
       </div>
     </div>
   </section>
 
   {/* ═══════════ PROFİL ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="profil-baslik">
-    <BolumBasligi no="04" baslik="Kim yazıyor" id="profil-baslik" />
+  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="profil-baslik">
+    <BolumBasligi no="03" baslik="Kim yazıyor" id="profil-baslik" />
     <ProfilKarti />
   </section>
 
   {/* ═══════════ KAPANIŞ ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 pb-8" aria-labelledby="iletisim-baslik">
+  <section class="mx-auto max-w-6xl px-5 pt-6 pb-8" aria-labelledby="iletisim-baslik">
     <div
       class="kutu kart-spot relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 text-center"
       data-reveal
@@ -226,3 +152,7 @@ const jsonLd = {
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .giris-baslik { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); }
+</style>

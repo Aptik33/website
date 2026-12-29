@@ -29,7 +29,7 @@
 
   --text: #eceff4;
   --text-muted: #8d97a6;
-  --text-soluk: #5b6472;
+  --text-soluk: #7f8998;
 
   --accent: #f5a524;
   --accent-hover: #ffb84d;
@@ -47,7 +47,7 @@
 
   /* Efekt yoğunlukları — açık temada aşağıda kısılıyor. */
   --izgara-renk: #262d3b;
-  --izgara-opaklik: 0.9;
+  --izgara-opaklik: 0.4;
   --glow-opaklik: 1;
   --parazit-opaklik: 0.035;
   --cam: rgb(255 255 255 / 0.03);
@@ -78,7 +78,7 @@
 
   --text: #101319;
   --text-muted: #59616d;
-  --text-soluk: #8b929c;
+  --text-soluk: #666d78;
 
   --accent: #a2650b;
   --accent-hover: #855209;
@@ -95,7 +95,7 @@
   --kat-teknoloji: #b0246b;
 
   --izgara-renk: #e2e2dd;
-  --izgara-opaklik: 1;
+  --izgara-opaklik: 0.5;
   --glow-opaklik: 0.4;
   --parazit-opaklik: 0.02;
   --cam: rgb(0 0 0 / 0.015);
@@ -328,6 +328,67 @@
     opacity: 0.85;
   }
 
+  /* Yazı kapağı: zemin CSS'te, desen Kapak.astro'da çizilir. */
+  .kapak {
+    --kapak-zemin: color-mix(in srgb, var(--kat) 9%, var(--surface-2));
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(90% 130% at 85% 10%, color-mix(in srgb, var(--kat) 20%, transparent), transparent 70%),
+      var(--kapak-zemin);
+  }
+  .kapak svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kapak-buyuk { aspect-ratio: 5 / 2; }
+  .kapak-kucuk {
+    flex-shrink: 0;
+    width: 5.25rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-buton);
+  }
+  .kapak-kelime {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 0.9rem;
+    max-width: 75%;
+    font-family: var(--font-baslik);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    /* Desenin üstüne gelen harfler zeminle aynı renkte bir haleyle ayrılır. */
+    text-shadow: 0 0 10px var(--kapak-zemin), 0 0 4px var(--kapak-zemin), 0 0 2px var(--kapak-zemin);
+  }
+  .kapak-kelime-uzun { font-size: 1.35rem; }
+  .kapak-buyuk .kapak-kelime { left: clamp(1.25rem, 3vw, 1.75rem); font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); }
+
+  /* Blogdaki konu düğmeleri. Dokunma alanı en az 40px. */
+  .konu-dugme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    transition: border-color 180ms ease, color 180ms ease;
+  }
+  .konu-dugme:hover { color: var(--text); border-color: var(--kat); }
+  .konu-dugme[aria-current] {
+    color: var(--text);
+    border-color: var(--kat);
+    background: color-mix(in srgb, var(--kat) 14%, var(--surface));
+  }
+  .konu-sayi { font-size: 0.75rem; color: var(--text-soluk); font-variant-numeric: tabular-nums; }
+  .konu-dugme[aria-current] .konu-sayi { color: var(--text-muted); }
+
   /* Öne çıkan kart: dönen konik gradyan kenarlık. */
   .kenar-isin {
     position: relative;
@@ -405,6 +466,16 @@
     background: var(--surface-2);
     white-space: nowrap;
   }
+
+  /* Metin içi / tek başına duran bağlantı. */
+  .baglanti {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    transition: text-decoration-color 160ms ease;
+  }
+  .baglanti:hover { text-decoration-color: var(--accent); }
 
   .buton {
     cursor: pointer;
@@ -538,6 +609,22 @@
   .yazi {
     max-width: 68ch;
   }
+
+  /* Telefonda içindekiler: kapalı gelir, metin hemen başlar. */
+  .icindekiler > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .icindekiler > summary::-webkit-details-marker { display: none; }
+  .icindekiler > summary::after { content: '+'; font-family: var(--font-mono); color: var(--accent); }
+  .icindekiler[open] > summary::after { content: '−'; }
 
   .yazi > * + * { margin-top: 1.25em; }
   .yazi h2 { margin-top: 2.25em; margin-bottom: 0.6em; scroll-margin-top: 6rem; }

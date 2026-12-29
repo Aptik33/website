@@ -1,0 +1,17 @@
+---
+interface Props {
+  liste: { depth: number; slug: string; text: string }[];
+  class?: string;
+}
+const { liste, class: sinif } = Astro.props;
+---
+
+<ol class:list={['space-y-1.5 text-sm', sinif]}>
+  {
+    liste.map((h) => (
+      <li style={h.depth === 3 ? 'padding-left: 0.9rem' : undefined}>
+        <a href={'#' + h.slug} class="hover:text-[var(--accent)]" style="color: var(--text-muted);">{h.text}</a>
+      </li>
+    ))
+  }
+</ol>
