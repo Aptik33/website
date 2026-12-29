@@ -58,6 +58,8 @@ export default defineConfig({
   adapter: undefined,
 
   trailingSlash: 'never',
+  // Astro 7 varsayılanı satır sonundaki boşlukları siliyor, kelimeler birleşebiliyor.
+  compressHTML: true,
   integrations: [
     mdx(),
     sitemap({

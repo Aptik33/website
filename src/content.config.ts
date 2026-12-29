@@ -1,4 +1,5 @@
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const kategori = z.enum(['ai', 'otomasyon', 'muhasebe', 'donanim', 'teknoloji']);
@@ -13,8 +14,8 @@ const projeler = defineCollection({
     durum: z.enum(['aktif', 'tamamlandi', 'arsiv']),
     kategori,
     stack: z.array(z.string()).min(1),
-    repoUrl: z.string().url().optional(),
-    demoUrl: z.string().url().optional(),
+    repoUrl: z.url().optional(),
+    demoUrl: z.url().optional(),
     oneCikan: z.boolean().default(false),
     // Yazılardaki gibi: true ise proje sitede görünmez. Hazırlanan ama
     // onaylanmamış proje sayfaları için.
