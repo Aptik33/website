@@ -1,0 +1,60 @@
+---
+/**
+ * Yazı kapağı — düz renkli afiş. Süs değil, yazıdan bir bilgi gösterir:
+ *   karsilastirma → iki-üç değer çubuk olarak      donusum → önce / sonra
+ *   sayi          → tek büyük ölçüm                gorsel  → kaynağı yazılı fotoğraf
+ * `kapak` alanı yoksa ilk etiket büyük yazılır. Çıktı her derlemede aynıdır
+ * (sabah yayını sayfa farkı arıyor), rastgelelik ekleme.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  yazi: CollectionEntry<'yazilar'>;
+  /** Küçük resimde açıklama satırları okunmaz, gizlenir. */
+  kucuk?: boolean;
+  oncelikli?: boolean;
+  class?: string;
+}
+
+const { yazi, kucuk = false, oncelikli = false, class: sinif } = Astro.props;
+const { kategori, etiketler, kapak } = yazi.data;
+const enBuyuk = kapak?.tip === 'karsilastirma' ? Math.max(...kapak.satirlar.map((s) => s.deger)) : 1;
+const buyukYazi = kapak?.tip === 'sayi' ? kapak.deger : etiketler[0];
+/* Yazı afişe sığsın: harf boyu, afiş genişliğinin yüzdesi. Sözcükler alt alta gelir, ölçümler tek satırda kalır. */
+const satirBoyu = (m: string) => Math.min(30, Math.floor(128 / m.length));
+const sozcukBoyu = (m: string) => {
+  const k = m.split(' ');
+  return Math.min(k.length > 2 ? 14 : k.length > 1 ? 21 : 30, Math.floor(135 / Math.max(...k.map((x) => x.length))));
+};
+---
+
+<div class:list={['afis', kucuk && 'afis-kucuk', sinif]} data-kat={kategori} aria-hidden={kapak?.tip === 'gorsel' ? undefined : 'true'}>
+  {
+    kapak?.tip === 'gorsel' ? (
+      <img src={kapak.src} alt={kapak.alt} width="1200" height="750" loading={oncelikli ? 'eager' : 'lazy'} decoding="async" />
+    ) : kapak?.tip === 'karsilastirma' ? (
+      <div class="afis-ic">
+        <p class="afis-not">{kapak.baslik}</p>
+        <div class="afis-cubuklar">
+          {kapak.satirlar.map((s, i) => (
+            <div class:list={['afis-cubuk', i === 0 && 'afis-cubuk-ana']} style={`--oran: ${Math.round((s.deger / enBuyuk) * 100)}%;`}>
+              <span class="afis-ad">{s.ad}</span>
+              <b>{s.etiket ?? s.deger}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : kapak?.tip === 'donusum' ? (
+      <div class="afis-ic afis-donusum" style={`--boy: ${Math.min(14, satirBoyu(kapak.once), satirBoyu(kapak.sonra) / 1.4)}cqw;`}>
+        <s>{kapak.once}</s>
+        <b>{kapak.sonra}</b>
+      </div>
+    ) : (
+      <div class:list={['afis-ic afis-tek', kapak?.tip === 'sayi' && 'afis-sayi']} style={`--boy: ${kapak?.tip === 'sayi' ? satirBoyu(buyukYazi) : sozcukBoyu(buyukYazi)}cqw;`}>
+        <b>{buyukYazi}</b>
+        {kapak?.tip === 'sayi' && <p class="afis-not">{kapak.aciklama}</p>}
+      </div>
+    )
+  }
+  {kapak?.tip === 'gorsel' && !kucuk && <span class="afis-kaynak">Görsel: {kapak.kaynak}</span>}
+</div>

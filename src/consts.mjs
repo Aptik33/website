@@ -48,11 +48,10 @@ export const KATEGORILER = {
 };
 
 export const NAV = [
+  { ad: 'Yazılar', href: '/blog' },
   { ad: 'Projeler', href: '/projeler' },
-  { ad: 'Blog', href: '/blog' },
   { ad: 'Kaynaklar', href: '/kaynaklar' },
   { ad: 'Hakkımda', href: '/hakkimda' },
-  { ad: 'Kullandıklarım', href: '/kullandiklarim' },
   { ad: 'İletişim', href: '/iletisim' },
 ];
 

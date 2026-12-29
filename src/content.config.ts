@@ -31,6 +31,22 @@ const projeler = defineCollection({
   }),
 });
 
+/* Yazının kapağında gösterilecek bilgi. Değerler yazının kendisinde geçmeli. */
+const kapak = z.discriminatedUnion('tip', [
+  z.object({
+    tip: z.literal('karsilastirma'),
+    baslik: z.string().max(40),
+    satirlar: z
+      .array(z.object({ ad: z.string().max(22), deger: z.number().positive(), etiket: z.string().max(10).optional() }))
+      .min(2)
+      .max(3),
+  }),
+  z.object({ tip: z.literal('donusum'), once: z.string().max(16), sonra: z.string().max(16) }),
+  z.object({ tip: z.literal('sayi'), deger: z.string().max(10), aciklama: z.string().max(60) }),
+  // Yalnızca kullanım izni kontrol edilmiş fotoğraf; kaynak adı kapakta yazar.
+  z.object({ tip: z.literal('gorsel'), src: z.string().startsWith('/gorsel/'), alt: z.string().min(10), kaynak: z.string().min(2) }),
+]);
+
 /* ---------------- Yazılar ---------------- */
 const yazilar = defineCollection({
   loader: glob({ base: './src/content/yazilar', pattern: '**/*.mdx' }),
@@ -45,6 +61,7 @@ const yazilar = defineCollection({
     etiketler: z.array(z.string()).min(1).max(6),
     taslak: z.boolean().default(false),
     kaynakDosya: reference('kaynaklar').optional(),
+    kapak: kapak.optional(),
   }),
 });
 

@@ -46,13 +46,13 @@ const jsonLd = {
 
     {/* Başlık ızgaranın dışında: mobilde okuma sırası başlık → indirme → içerik olsun. */}
     <header class="max-w-3xl mb-10">
-      <div class="flex flex-wrap items-center gap-2 mb-5" data-reveal>
+      <div class="flex flex-wrap items-center gap-2 mb-5">
         <KategoriRozet kategori={d.kategori} />
         <span class="etiket">v{d.surum}</span>
         <span class="etiket">{d.lisans}</span>
       </div>
-      <h1 data-reveal>{d.baslik}</h1>
-      <p class="mt-5 text-lg" style="color: var(--text-muted);" data-reveal>{d.aciklama}</p>
+      <h1>{d.baslik}</h1>
+      <p class="mt-5 text-lg" style="color: var(--text-muted);">{d.aciklama}</p>
     </header>
 
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14 items-start">

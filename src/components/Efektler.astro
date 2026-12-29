@@ -9,7 +9,6 @@
  *
  * Yaptıkları:
  *  1. Okuma ilerleme çubuğu   — scroll() ile scroll'a bağlı
- *  2. Arka plan paralaksı     — ışık küreleri scroll ile farklı hızda kayar
  *  3. Giriş animasyonu        — hero elemanları stagger ile sırayla girer
  *  4. Scroll reveal           — inView + spring
  *  5. Sayaç animasyonu        — proje metriklerindeki sayılar sayarak artar
@@ -23,13 +22,6 @@
 
 <div id="ilerleme" aria-hidden="true"></div>
 
-<div class="zemin-izgara" aria-hidden="true"></div>
-<div class="zemin-isik" aria-hidden="true">
-  <div class="isik-kure isik-kure-1"></div>
-  <div class="isik-kure isik-kure-2"></div>
-</div>
-<div class="zemin-parazit" aria-hidden="true"></div>
-
 <style>
   #ilerleme {
     position: fixed;
@@ -40,7 +32,7 @@
     z-index: 50;
     transform-origin: 0% 50%;
     transform: scaleX(0);
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     pointer-events: none;
   }
 </style>
@@ -63,20 +55,6 @@
   const cubuk = document.getElementById('ilerleme');
   if (cubuk && !azHareket) {
     scroll(animate(cubuk, { scaleX: [0, 1] }, { ease: 'linear' }));
-  }
-
-  /* ════════ 2. Arka plan paralaksı ════════ */
-  if (!azHareket) {
-    const kure1 = document.querySelector<HTMLElement>('.isik-kure-1');
-    const kure2 = document.querySelector<HTMLElement>('.isik-kure-2');
-
-    // Küreler scroll ile ters yönde ve farklı hızda kayar; derinlik hissi verir.
-    if (kure1) scroll(animate(kure1, { y: [0, 220], scale: [1, 1.25] }, { ease: 'linear' }));
-    if (kure2) scroll(animate(kure2, { y: [0, -140], scale: [1.1, 0.9] }, { ease: 'linear' }));
-
-    // Izgara çok az kayar — sabit dursa "yapışık" görünüyor.
-    const izgara = document.querySelector<HTMLElement>('.zemin-izgara');
-    if (izgara) scroll(animate(izgara, { y: [0, 60] }, { ease: 'linear' }));
   }
 
   /* ════════ 3. Giriş animasyonu (hero) ════════ */

@@ -12,28 +12,13 @@ const genis = duzen === 'genis';
 
 <article
   class:list={[
-    'kutu kart-spot kenar-isin relative overflow-hidden',
+    'kutu relative overflow-hidden',
     genis ? 'p-6 sm:p-8' : 'p-5',
   ]}
-  data-reveal
 >
-  {/* Üstte ince renk şeridi — kartın "kimlik" olduğunu belli eder. */}
-  <div
-    class="absolute inset-x-0 top-0 h-px"
-    style="background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);"
-    aria-hidden="true"
-  >
-  </div>
-
   <div class:list={['flex gap-5', genis ? 'flex-col sm:flex-row sm:items-start' : 'flex-col']}>
     {/* Avatar */}
     <div class="relative shrink-0" style="width: 88px; height: 88px;">
-      <div
-        class="absolute -inset-1 rounded-full opacity-60"
-        style="background: conic-gradient(from 140deg, var(--accent), var(--accent-2), var(--accent)); filter: blur(8px);"
-        aria-hidden="true"
-      >
-      </div>
       <img
         src={SITE.avatar}
         alt={`${SITE.tamAd} portresi`}
@@ -50,7 +35,7 @@ const genis = duzen === 'genis';
         style="background: var(--surface); border: 1px solid var(--border);"
         title="Şu an üretiyor"
       >
-        <span class="w-2 h-2 rounded-full" style="background: var(--kat-muhasebe); box-shadow: 0 0 8px var(--kat-muhasebe);"></span>
+        <span class="w-2 h-2 rounded-full" style="background: var(--kat-muhasebe);"></span>
         <span class="sr-only">Aktif olarak üretiyor</span>
       </span>
     </div>

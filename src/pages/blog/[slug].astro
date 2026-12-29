@@ -49,8 +49,8 @@ const jsonLd = {
 <BaseLayout baslik={d.baslik} aciklama={d.aramaAciklamasi ?? d.ozet} tur="article" jsonLd={jsonLd} ogYol={`/og/blog/${yazi.id}.png`}>
   <article class="mx-auto max-w-6xl px-5 pt-8 sm:pt-12">
     <header class="max-w-3xl">
-      <nav class="font-[var(--font-mono)] text-xs mb-6" style="color: var(--text-muted);" aria-label="Konum">
-        <a href="/blog" class="hover:text-[var(--accent)]">blog</a> /{' '}
+      <nav class="text-sm mb-6" style="color: var(--text-muted);" aria-label="Konum">
+        <a href="/blog" class="hover:text-[var(--accent)]">Yazılar</a> /{' '}
         <a href={'/blog/konu/' + d.kategori} class="hover:text-[var(--accent)]">{KATEGORILER[d.kategori].ad}</a>
       </nav>
 
@@ -125,7 +125,7 @@ const jsonLd = {
       <section class="mt-16">
         <h2 class="text-xl mb-5">Bunları da okuyabilirsin</h2>
         <div class="grid gap-4 md:grid-cols-2">
-          {digerleri.map((y) => <YaziSatir yazi={y} gec />)}
+          {digerleri.map((y) => <YaziSatir yazi={y} />)}
         </div>
       </section>
     )}

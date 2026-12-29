@@ -19,6 +19,16 @@ Abdullah'ın müşteri referansı yok, o bölüm eklenmez).
 **`site-tasarim-sistemi`** (proje seviyesinde, `.claude/skills/`) — bu sitenin
 kendi token ve bileşen kuralları. Genel skill ile çakışırsa **bu kazanır**.
 
+## Görünüm: teknoloji yayını (29 Aralık 2026)
+
+- Varsayılan tema açık; koyu yalnızca düğmeyle. Zemin düz: ızgara, ışık küresi,
+  gradyan başlık, parlama ekleme. Başlık ve gövde yazı tipi Inter.
+- Ana sayfada slogan yok (Abdullah istemedi); sayfa günün haberiyle açılır.
+- Rengi `Afis.astro` kapakları taşır. Kapak süs değildir: `kapak` alanı yazıda
+  geçen bir bilgiyi gösterir (`karsilastirma`, `donusum`, `sayi`, `gorsel`).
+  Alan yoksa ilk etiket yazılır. `gorsel` için kullanım izni ve kaynak adı şart.
+- Başlıklar ve kartlar animasyonsuz, hemen görünür açılır.
+
 ## Animasyon: Motion (Framer Motion) kullan
 
 Bu projede animasyon kütüphanesi olarak **Motion** kurulu ve kalıcıdır.

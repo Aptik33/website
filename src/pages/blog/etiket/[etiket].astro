@@ -36,8 +36,8 @@ const { ad, yazilar } = Astro.props;
 >
   <SayfaBasligi ustBaslik="Etiket" baslik={'#' + ad} aciklama={yazilar.length + ' yazı.'} />
   <div class="mx-auto max-w-6xl px-5">
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {yazilar.map((y) => <YaziKart yazi={y} />)}
+    <div class="haber-izgara">
+      {yazilar.map((y) => <YaziKart yazi={y} baslikEtiketi="h2" />)}
     </div>
     <p class="mt-10"><a href="/blog" class="baglanti text-sm">← Tüm yazılar</a></p>
   </div>

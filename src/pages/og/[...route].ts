@@ -22,8 +22,8 @@ type Sayfa = { title: string; description: string };
 const sayfalar: Record<string, Sayfa> = {
   // Liste ve statik sayfaların paylaştığı varsayılan kapak.
   varsayilan: {
-    title: 'Şantiyede muhasebe tutuyorum, işin tekrar eden kısmını yazılıma devrediyorum.',
-    description: 'Projeler, ölçüme dayalı notlar ve indirilebilir kaynaklar.',
+    title: 'Yapay zekâ ve teknoloji yazıları',
+    description: 'Yeni modeller ve cihazlar, ölçüme dayalı notlar, kendi yazdığım araçlar.',
   },
 };
 
@@ -43,21 +43,21 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     title: sayfa.title,
     description: sayfa.description,
     bgGradient: [
-      [14, 17, 22],
-      [22, 26, 33],
+      [255, 255, 255],
+      [255, 255, 255],
     ],
-    border: { color: [245, 165, 36], width: 10, side: 'block-start' },
+    border: { color: [196, 45, 20], width: 14, side: 'block-start' },
     padding: 70,
     font: {
       title: {
-        color: [231, 235, 240],
+        color: [15, 18, 22],
         size: 58,
         weight: 'Bold',
         lineHeight: 1.2,
         families: ['Space Grotesk', 'Inter'],
       },
       description: {
-        color: [150, 160, 174],
+        color: [77, 85, 97],
         size: 26,
         lineHeight: 1.45,
         families: ['Inter'],

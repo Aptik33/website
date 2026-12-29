@@ -33,8 +33,8 @@ const dugmeler = [
 
 <SayfaBasligi
   sik
-  ustBaslik="Notlar"
-  baslik={konu ? konular.find((k) => k.anahtar === konu)!.ad : 'Blog'}
+  ustBaslik="Yazılar"
+  baslik={konu ? konular.find((k) => k.anahtar === konu)!.ad : 'Tüm yazılar'}
   aciklama={konu
     ? undefined
     : 'İddia değil ölçüm yazmaya çalışıyorum. Bir şeyin neden işe yaradığını ya da neden yaramadığını anlatmadan geçmiyorum.'}
@@ -52,7 +52,7 @@ const dugmeler = [
     }
   </nav>
 
-  <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+  <div class="haber-izgara">
     {gorunen.map((y) => <YaziKart yazi={y} baslikEtiketi="h2" />)}
   </div>
 

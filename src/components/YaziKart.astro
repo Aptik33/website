@@ -1,47 +1,27 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import KategoriRozet from './KategoriRozet.astro';
-import Kapak from './Kapak.astro';
+import Afis from './Afis.astro';
+import { KATEGORILER } from '../consts.mjs';
 import { tarihTR, okumaSuresi } from '../lib/utils';
 
 interface Props {
   yazi: CollectionEntry<'yazilar'>;
-  /** Ana sayfadaki en yeni yazı: daha büyük başlık, ilk açılış animasyonu. */
-  buyuk?: boolean;
   /** Başlık düzeyi — liste sayfalarında h1'den sonra h2 gelmeli. */
   baslikEtiketi?: 'h2' | 'h3';
 }
 
-const { yazi, buyuk = false, baslikEtiketi: Baslik = 'h3' } = Astro.props;
+const { yazi, baslikEtiketi: Baslik = 'h3' } = Astro.props;
 const d = yazi.data;
 ---
 
-<article
-  class="kutu kart-spot flex flex-col h-full"
-  style={`--kat: var(--kat-${d.kategori});`}
-  data-reveal={buyuk ? undefined : true}
-  data-giris={buyuk ? true : undefined}
->
-  <Kapak yazi={yazi} class={buyuk ? 'kapak-buyuk' : undefined} />
-
-  <div class:list={['flex flex-col flex-1', buyuk ? 'p-5 sm:p-7' : 'p-5']}>
-    <div class="flex items-center gap-x-3 gap-y-2 flex-wrap mb-3">
-      <KategoriRozet kategori={d.kategori} />
-      <span class="font-[var(--font-mono)] text-xs" style="color: var(--text-soluk);">
-        <time datetime={d.yayinTarihi.toISOString()}>{tarihTR(d.yayinTarihi)}</time> · {okumaSuresi(yazi.body ?? '')} dk
-      </span>
-    </div>
-
-    <Baslik class:list={['leading-snug', buyuk ? 'text-2xl sm:text-3xl' : 'text-lg']}>
-      <a
-        href={`/blog/${yazi.id}`}
-        class="transition-colors hover:text-[var(--accent)] after:absolute after:inset-0"
-      >
-        {d.baslik}
-        <span class="sr-only"> — yazıyı oku</span>
-      </a>
-    </Baslik>
-
-    <p class:list={['mt-2.5', buyuk ? 'text-base' : 'text-sm']} style="color: var(--text-muted);">{d.ozet}</p>
-  </div>
+<article class="haber">
+  <Afis yazi={yazi} />
+  <p class="haber-konu mt-4" data-kat={d.kategori}>{KATEGORILER[d.kategori].ad}</p>
+  <Baslik class="haber-baslik mt-1.5 text-xl">
+    <a href={`/blog/${yazi.id}`}>{d.baslik}</a>
+  </Baslik>
+  <p class="mt-2 text-[0.9375rem] leading-relaxed" style="color: var(--text-muted);">{d.ozet}</p>
+  <p class="haber-tarih mt-3">
+    <time datetime={d.yayinTarihi.toISOString()}>{tarihTR(d.yayinTarihi)}</time> · {okumaSuresi(yazi.body ?? '')} dk okuma
+  </p>
 </article>

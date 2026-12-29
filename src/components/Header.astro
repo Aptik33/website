@@ -11,7 +11,7 @@ const aktif = (href: string) => yol === href || yol.startsWith(href + '/');
 <header
   id="ust-bar"
   class="sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300"
-  style="background: color-mix(in srgb, var(--bg) 72%, transparent); border-color: transparent; backdrop-filter: blur(14px) saturate(160%);"
+  style="background: color-mix(in srgb, var(--bg) 100%, transparent); border-color: transparent; backdrop-filter: blur(14px);"
 >
   <div class="mx-auto max-w-6xl px-5 h-16 flex items-center gap-4">
     <a href="/" class="shrink-0 group flex items-center gap-2" aria-label={`${SITE.name} — anasayfa`}>
@@ -31,8 +31,8 @@ const aktif = (href: string) => yol === href || yol.startsWith(href + '/');
             {n.ad}
             {aktif(n.href) && (
               <span
-                class="absolute left-3 right-3 -bottom-px h-px"
-                style="background: linear-gradient(90deg, transparent, var(--accent), transparent);"
+                class="absolute left-3 right-3 -bottom-px h-0.5"
+                style="background: var(--accent);"
                 aria-hidden="true"
               />
             )}
@@ -128,7 +128,7 @@ const aktif = (href: string) => yol === href || yol.startsWith(href + '/');
     if (!bar) return;
     const kaydi = window.scrollY > 8;
     bar.style.borderColor = kaydi ? 'var(--border)' : 'transparent';
-    bar.style.background = `color-mix(in srgb, var(--bg) ${kaydi ? 88 : 72}%, transparent)`;
+    bar.style.background = `color-mix(in srgb, var(--bg) ${kaydi ? 94 : 100}%, transparent)`;
   };
   barGuncelle();
   window.addEventListener('scroll', barGuncelle, { passive: true });

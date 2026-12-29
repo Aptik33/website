@@ -1,28 +1,30 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjeKart from '../components/ProjeKart.astro';
+import Afis from '../components/Afis.astro';
 import YaziKart from '../components/YaziKart.astro';
-import YaziSatir from '../components/YaziSatir.astro';
-import KaynakKart from '../components/KaynakKart.astro';
-import BolumBasligi from '../components/BolumBasligi.astro';
-import Terminal from '../components/Terminal.astro';
-import ProfilKarti from '../components/ProfilKarti.astro';
-import { SITE } from '../consts.mjs';
+import { SITE, SOSYAL, KATEGORILER } from '../consts.mjs';
 import { doluKonular, yayindakiYazilar } from '../lib/yazilar';
-
-const projeler = (await getCollection('projeler', ({ data }) => !data.taslak))
-  .filter((p) => p.data.oneCikan)
-  .sort((a, b) => b.data.tarih.valueOf() - a.data.tarih.valueOf())
-  .slice(0, 2);
+import { tarihTR, okumaSuresi } from '../lib/utils';
 
 const yazilar = await yayindakiYazilar();
-const [enYeni, ...sonrakiler] = yazilar;
 const konular = doluKonular(yazilar);
+const [manset, ...kalan] = yazilar;
+const son = kalan.slice(0, 3);
 
-const kaynaklar = (await getCollection('kaynaklar'))
-  .sort((a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf())
+/* Bir konu, yukarıda gösterilmeyen en az 3 yazısı olunca kendi bölümünü alır.
+   Yazı azken aynı haber iki kez görünmesin diye. */
+const altta = kalan.slice(3);
+const bolumler = konular
+  .map((k) => ({ ...k, liste: altta.filter((y) => y.data.kategori === k.anahtar).slice(0, 3) }))
+  .filter((k) => k.liste.length === 3);
+
+const projeler = (await getCollection('projeler', ({ data }) => !data.taslak && data.oneCikan))
+  .sort((a, b) => b.data.tarih.valueOf() - a.data.tarih.valueOf())
   .slice(0, 2);
+const kaynaklar = (await getCollection('kaynaklar')).sort(
+  (a, b) => b.data.yayinTarihi.valueOf() - a.data.yayinTarihi.valueOf()
+);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -44,115 +46,141 @@ const jsonLd = {
 ---
 
 <BaseLayout baslik={SITE.title} aciklama={SITE.description} jsonLd={jsonLd}>
-  {/* ═══════════ GİRİŞ — kısa tutulur ki en yeni yazı ilk ekranda görünsün ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 pt-8 pb-8 sm:pt-14 sm:pb-10" aria-labelledby="giris-baslik">
-    <div class="grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 lg:items-end">
-      <h1 id="giris-baslik" class="giris-baslik" data-giris>
-        Tekrar eden iş süreçlerini
-        <span class="gradyan-metin">yazılıma devrediyorum</span><span class="imlec" aria-hidden="true"></span>
-      </h1>
+  <div class="mx-auto max-w-6xl px-5">
+    <header class="pt-2 pb-3 sm:pt-4 sm:pb-5">
+      {/* Görünür slogan yok; sayfa haberle açılır. Başlık ekran okuyucu ve arama motoru için. */}
+      <h1 class="sr-only">Abdullah Eryetkin: yapay zekâ ve teknoloji yazıları</h1>
+      <nav class="konu-serit" aria-label="Konular">
+        {konular.map((k) => <a href={`/blog/konu/${k.anahtar}`}>{k.ad}</a>)}
+        <a href="/blog">Tüm yazılar</a>
+      </nav>
+    </header>
 
-      <div data-giris>
-        <p style="color: var(--text-muted);">
-          Yeni yapay zekâ modellerini ve cihazları, yazdığım araçları,
-          <strong style="color: var(--text);">ölçtüğüm sonuçları</strong> ve
-          <strong style="color: var(--text);">çözemediklerimi</strong> yazıyorum.
+    {/* ═══════════ MANŞET ═══════════ */}
+    {manset && (
+      <article class="haber manset">
+        <Afis yazi={manset} oncelikli />
+        <div class="manset-metin">
+          <p class="haber-konu" data-kat={manset.data.kategori}>{KATEGORILER[manset.data.kategori].ad}</p>
+          <h2 class="haber-baslik manset-baslik mt-2"><a href={`/blog/${manset.id}`}>{manset.data.baslik}</a></h2>
+          <p class="mt-4 text-lg leading-relaxed" style="color: var(--text-muted);">{manset.data.ozet}</p>
+          <p class="haber-tarih mt-4">
+            <time datetime={manset.data.yayinTarihi.toISOString()}>{tarihTR(manset.data.yayinTarihi)}</time> ·
+            {okumaSuresi(manset.body ?? '')} dk okuma
+          </p>
+        </div>
+      </article>
+    )}
+
+    {/* ═══════════ SON YAZILAR ═══════════ */}
+    <section class="ana-bolum" aria-labelledby="son-baslik">
+      <div class="ana-ust">
+        <h2 id="son-baslik">Son yazılar</h2>
+        <a href="/blog">Tümünü gör</a>
+      </div>
+      <div class="haber-izgara">{son.map((y) => <YaziKart yazi={y} />)}</div>
+    </section>
+
+    {/* ═══════════ KONULAR ═══════════ */}
+    {bolumler.map((b) => (
+      <section class="ana-bolum" aria-labelledby={`konu-${b.anahtar}`}>
+        <div class="ana-ust">
+          <h2 id={`konu-${b.anahtar}`}>{b.ad}</h2>
+          <a href={`/blog/konu/${b.anahtar}`}>Tümünü gör<span class="sr-only">: {b.ad}</span></a>
+        </div>
+        <div class="haber-izgara">{b.liste.map((y) => <YaziKart yazi={y} />)}</div>
+      </section>
+    ))}
+
+    {/* ═══════════ ARAÇLAR ═══════════ */}
+    <section class="ana-bolum" aria-labelledby="arac-baslik">
+      <div class="ana-ust">
+        <h2 id="arac-baslik">Kendi yazdığım araçlar</h2>
+        <a href="/projeler">Tüm projeler</a>
+      </div>
+      <ul class="arac-liste">
+        {projeler.map((p) => (
+          <li class="haber">
+            <h3 class="haber-baslik text-lg"><a href={`/projeler/${p.id}`}>{p.data.baslik}</a></h3>
+            <p>{p.data.ozet}</p>
+            <span>Proje</span>
+          </li>
+        ))}
+        {kaynaklar.slice(0, 2).map((k) => (
+          <li class="haber">
+            <h3 class="haber-baslik text-lg"><a href={`/kaynaklar/${k.id}`}>{k.data.baslik}</a></h3>
+            <p>{k.data.aciklama}</p>
+            <span>Ücretsiz indir</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {/* ═══════════ KİM YAZIYOR ═══════════ */}
+    <section class="yazar" aria-labelledby="yazar-baslik">
+      <img src={SITE.avatar} alt={`${SITE.tamAd} portresi`} width="112" height="112" loading="lazy" decoding="async" />
+      <div>
+        <h2 id="yazar-baslik" class="text-2xl">{SITE.tamAd}</h2>
+        <p class="mt-2 max-w-2xl" style="color: var(--text-muted);">
+          Yazılım geliştiriyorum; tekrar eden işleri Python ve yerel yapay zekâ modelleriyle
+          otomatikleştiriyorum. Burada yeni çıkan modelleri ve cihazları, ölçtüğüm sonuçları ve
+          çözemediklerimi yazıyorum.
         </p>
-        <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <a href="/projeler" class="baglanti py-1">Projelerim →</a>
-          <a href="/hakkimda" class="baglanti py-1">Hakkımda →</a>
+        <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+          <a href="/hakkimda" class="baglanti py-1">Hakkımda</a>
+          <a href="/iletisim" class="baglanti py-1">Bana yaz</a>
+          {SOSYAL.filter((s) => s.href.startsWith('https')).map((s) => (
+            <a href={s.href} rel="me noopener noreferrer" target="_blank" class="baglanti py-1">{s.ad}</a>
+          ))}
         </p>
       </div>
-    </div>
-  </section>
-
-  {/* ═══════════ YAZILAR ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 pb-12" aria-labelledby="yazilar-baslik">
-    <h2 id="yazilar-baslik" class="sr-only">Son yazılar</h2>
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      {enYeni && <YaziKart yazi={enYeni} buyuk />}
-      <div class="flex flex-col gap-4">
-        {sonrakiler.slice(0, 4).map((y) => <YaziSatir yazi={y} />)}
-      </div>
-    </div>
-
-    <nav class="mt-6 flex flex-wrap items-center gap-2" aria-label="Konular" data-reveal>
-      {konular.map((k) => (
-        <a href={`/blog/konu/${k.anahtar}`} class="konu-dugme" style={`--kat: var(--kat-${k.anahtar});`}>
-          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--kat);" aria-hidden="true"></span>
-          {k.ad}
-        </a>
-      ))}
-      <a href="/blog" class="baglanti text-sm py-2 sm:ml-auto">Tüm yazılar →</a>
-    </nav>
-  </section>
-
-  {/* ═══════════ PROJELER ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="projeler-baslik">
-    <BolumBasligi no="01" baslik="Öne çıkan projeler" href="/projeler" id="projeler-baslik" />
-    <div class="grid gap-4 md:grid-cols-2">
-      {projeler.map((p) => <ProjeKart proje={p} vurgulu />)}
-    </div>
-  </section>
-
-  {/* ═══════════ KAYNAKLAR ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="kaynaklar-baslik">
-    <BolumBasligi no="02" baslik="İndirilebilir kaynaklar" href="/kaynaklar" id="kaynaklar-baslik" />
-    <p class="-mt-2 mb-6 max-w-2xl text-sm" style="color: var(--text-muted);" data-reveal>
-      Buradaki her dosya, onu anlatan bir yazıya bağlı. Dosyayı indirmeden önce neyi nasıl
-      yaptığını okuyabilirsin.
-    </p>
-
-    <div class="grid gap-4 lg:grid-cols-2">
-      <div class="grid gap-4 min-w-0">
-        {kaynaklar.map((k) => <KaynakKart kaynak={k} />)}
-      </div>
-
-      {/* Yazdığım aracın gerçek çıktısı */}
-      <div class="min-w-0" data-reveal>
-        <Terminal />
-        <p class="mt-3 text-xs" style="color: var(--text-soluk);">
-          <a href="/kaynaklar/puantaj-kontrol-paketi" class="baglanti">kontrol.py</a> örnek veriyle
-          çalıştırıldığında çıkan gerçek çıktı.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  {/* ═══════════ PROFİL ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 py-12" aria-labelledby="profil-baslik">
-    <BolumBasligi no="03" baslik="Kim yazıyor" id="profil-baslik" />
-    <ProfilKarti />
-  </section>
-
-  {/* ═══════════ KAPANIŞ ═══════════ */}
-  <section class="mx-auto max-w-6xl px-5 pt-6 pb-8" aria-labelledby="iletisim-baslik">
-    <div
-      class="kutu kart-spot relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 text-center"
-      data-reveal
-    >
-      <div
-        class="absolute inset-x-0 top-0 h-px"
-        style="background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);"
-        aria-hidden="true"
-      >
-      </div>
-
-      <h2 id="iletisim-baslik" class="max-w-[22ch] mx-auto">
-        Tekrar eden bir işi yazılıma devretmek mi istiyorsun?
-      </h2>
-      <p class="mt-4 max-w-lg mx-auto" style="color: var(--text-muted);">
-        Otomasyon, veri kontrolü veya yerel yapay zekâ tarafında bir fikrin varsa konuşabiliriz.
-        Ya da sadece bir yazıdaki hatayı söylemek için yazabilirsin.
-      </p>
-      <a href="/iletisim" class="buton buton-birincil mt-8">
-        İletişime geç
-        <span aria-hidden="true">→</span>
-      </a>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .giris-baslik { font-size: clamp(2rem, 1.35rem + 2.6vw, 3.25rem); }
+  .manset { display: grid; gap: 1.25rem; }
+  .manset-baslik { font-size: clamp(1.875rem, 1.3rem + 2.5vw, 3.25rem); line-height: 1.06; letter-spacing: -0.035em; }
+
+  .ana-bolum { margin-top: clamp(3rem, 2rem + 4vw, 5rem); }
+  .ana-ust {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 2px solid var(--text);
+    padding-top: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .ana-ust h2 { font-size: 1.375rem; }
+  .ana-ust a { flex-shrink: 0; padding: 0.25rem 0; font-size: 0.9375rem; color: var(--text-muted); text-decoration: underline; text-decoration-color: var(--border-parlak); }
+  .ana-ust a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+  .arac-liste li {
+    display: grid;
+    gap: 0.35rem 2.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .arac-liste li:first-child { padding-top: 0; }
+  .arac-liste p { font-size: 0.9375rem; color: var(--text-muted); }
+  .arac-liste span { font-size: 0.875rem; color: var(--text-soluk); }
+
+  .yazar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    background: var(--surface-2);
+    border-radius: var(--radius-kart);
+  }
+  .yazar img { width: 7rem; height: 7rem; flex-shrink: 0; border-radius: 9999px; object-fit: cover; }
+
+  @media (min-width: 640px) { .yazar { flex-direction: row; align-items: center; gap: 2rem; } }
+  @media (min-width: 900px) {
+    .manset { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+    .arac-liste li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 7.5rem; align-items: baseline; }
+    .arac-liste span { text-align: right; }
+  }
 </style>
