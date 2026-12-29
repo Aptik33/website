@@ -258,7 +258,6 @@
   .haber-izgara > .haber:nth-child(3n + 2) .afis[data-kat='otomasyon'] { --m: #5c3900; }
   .afis-kucuk { flex-shrink: 0; width: 7.5rem; border-radius: 4px; }
   .afis img { width: 100%; height: 100%; object-fit: cover; }
-  .afis-kaynak { position: absolute; right: 0; bottom: 0; padding: 0.2rem 0.5rem; font-size: 0.6875rem; background: rgb(0 0 0 / 0.65); color: #fff; }
 
   .afis-ic { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6cqw; }
   .afis-not { font-size: max(0.8125rem, 4cqw); line-height: 1.25; font-weight: 500; }

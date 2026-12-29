@@ -26,7 +26,9 @@ kendi token ve bileşen kuralları. Genel skill ile çakışırsa **bu kazanır*
 - Ana sayfada slogan yok (Abdullah istemedi); sayfa günün haberiyle açılır.
 - Rengi `Afis.astro` kapakları taşır. Kapak süs değildir: `kapak` alanı yazıda
   geçen bir bilgiyi gösterir (`karsilastirma`, `donusum`, `sayi`, `gorsel`).
-  Alan yoksa ilk etiket yazılır. `gorsel` için kullanım izni ve kaynak adı şart.
+  Alan yoksa ilk etiket yazılır. Asıl tercih `gorsel`: aynı tarzda kendi çizimlerimiz
+  (Cloudflare FLUX.2, ücretsiz hak). Gerçekmiş gibi duran sahte fotoğraf ve çizilmiş
+  ürün görseli kullanma; kaynak satırı yazıda resmin altında kalır.
 - Başlıklar ve kartlar animasyonsuz, hemen görünür açılır.
 
 ## Animasyon: Motion (Framer Motion) kullan

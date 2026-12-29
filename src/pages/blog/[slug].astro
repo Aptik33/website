@@ -38,6 +38,7 @@ const jsonLd = {
   description: d.ozet,
   datePublished: d.yayinTarihi.toISOString(),
   dateModified: (d.guncellemeTarihi ?? d.yayinTarihi).toISOString(),
+  ...(d.kapak?.tip === 'gorsel' && { image: new URL(d.kapak.src, SITE.url).href }),
   inLanguage: 'tr-TR',
   keywords: d.etiketler.join(', '),
   author: { '@type': 'Person', name: SITE.author, url: SITE.url },
@@ -69,6 +70,12 @@ const jsonLd = {
 
       <h1>{d.baslik}</h1>
       <p class="mt-5 text-lg" style="color: var(--text-muted);">{d.ozet}</p>
+      {d.kapak?.tip === 'gorsel' && (
+        <figure class="mt-8">
+          <img src={d.kapak.src} alt={d.kapak.alt} width="1200" height="750" decoding="async" class="w-full rounded-md" />
+          <figcaption class="mt-2 text-xs" style="color: var(--text-soluk);">Görsel: {d.kapak.kaynak}</figcaption>
+        </figure>
+      )}
     </header>
 
     <div class="mt-8 lg:mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-14 items-start">

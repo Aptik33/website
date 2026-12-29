@@ -43,7 +43,7 @@ const kapak = z.discriminatedUnion('tip', [
   }),
   z.object({ tip: z.literal('donusum'), once: z.string().max(16), sonra: z.string().max(16) }),
   z.object({ tip: z.literal('sayi'), deger: z.string().max(10), aciklama: z.string().max(60) }),
-  // Yalnızca kullanım izni kontrol edilmiş fotoğraf; kaynak adı kapakta yazar.
+  // Kendi çizimimiz ya da kullanım izni kontrol edilmiş fotoğraf; kaynak yazının içinde, resmin altında yazar.
   z.object({ tip: z.literal('gorsel'), src: z.string().startsWith('/gorsel/'), alt: z.string().min(10), kaynak: z.string().min(2) }),
 ]);
 
