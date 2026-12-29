@@ -1,0 +1,70 @@
+---
+baslik: "Gemini Helium Çıktı: Google'ın Yeni Modeli Neyi Değiştiriyor?"
+ozet: "Google, Gemini Helium'u 18 Aralık'ta tanıttı. Fiyat Hydrogen ile aynı, bağımsız testte puan daha yüksek; ama bilmediği soruda yanlış cevap verme oranı da artmış."
+aramaAciklamasi: "Gemini Helium nedir, Gemini Hydrogen'den farkı ne? Bağımsız test sonuçları, API fiyatı, ücretsiz kullanım, Türkiye durumu ve bilinen zayıf yanı."
+yayinTarihi: 2026-12-29
+kategori: "ai"
+etiketler: ["Gemini", "Google", "Yapay zekâ modelleri", "Gemini Helium"]
+---
+
+Google, 18 Aralık 2026'da Gemini ailesine yeni bir model ekledi: Gemini Helium. Şirket onu ailenin en büyük modeli olarak değil, hızlı ve hesaplı çalışan modeli olarak konumluyor. İlginç tarafı şu: bağımsız bir testte daha pahalı bir rakibiyle aynı puanı aldı. Aynı kuruluşun başka bir testinde ise önceki modelden geriye gittiği görüldü.
+
+## Ne çıktı?
+
+Helium, 12 Kasım'da çıkan Gemini 4 Hydrogen'in yerini alan model. Google'ın model belgesine göre sıfırdan kurulmadı, Hydrogen'den uyarlandı. Metin, görsel, ses ve video okuyabiliyor, cevabı metin olarak veriyor. Tek seferde yaklaşık 1 milyon token, yani çok uzun belgeler işleyebiliyor. Token, modelin metni böldüğü küçük parçalara deniyor.
+
+Google modeli özellikle yoğun ve tekrarlı işler için öneriyor: kod düzeltme, belge tarama, birkaç adımdan oluşan görevler. Büyük bir modelin planladığı işin parçalarını aynı anda yürüten yardımcı model olarak da kullanılabiliyor.
+
+## Hydrogen'den farkı ne?
+
+Aşağıdaki sayılar, modelleri bağımsız olarak ölçen Artificial Analysis'in testinden. İki model de en yüksek düşünme ayarında çalıştırılmış.
+
+| Ölçüt | Gemini Helium | Gemini 4 Hydrogen |
+|---|---|---|
+| Genel zekâ puanı (v5.1) | 55 | 50 |
+| Bilgi sorularında doğruluk | %56 | %50 |
+| Uydurma cevap oranı | %18 | %8 |
+| API fiyatı (1 milyon token, giriş / çıkış) | 1,50 / 7,50 dolar | 1,50 / 7,50 dolar |
+
+Aynı kuruluşa göre 55 puan, Claude Opus 5.5'in en yüksek ayarıyla eşit. Görev başına maliyet ise onun yaklaşık üçte biri.
+
+Google'ın kendi iddiası daha çok verimlilik üzerine. Şirkete göre Helium, varsayılan ayarında Hydrogen'in en yüksek puanına ulaşırken yüzde 40'ı aşan oranda daha az çıkış tokenı harcıyor. Şirket içi kodlama denemelerinde de orta düşünme ayarında tahmini maliyet yüzde 20 ile 30 arasında düşmüş. Bunlar Google'ın kendi ölçümleri.
+
+## Dikkat edilmesi gereken nokta
+
+Tablodaki uydurma oranı önemli. Bu ölçüm, modelin bilmediği bir soruda bunu söylemek yerine yanlış cevap vermesini sayıyor. Helium daha çok soruyu doğru cevaplıyor, fakat uydurma oranı Hydrogen'in iki katından fazla. Düşünme ayarı düşürüldükçe bu oran yükseliyor: Artificial Analysis düşük ayarda yüzde 30, en düşük ayarda yüzde 59 ölçmüş.
+
+Yine de tablo tek yönlü değil. Aynı ölçümde, en yüksek ayarlarında Claude Opus 5.5 için yüzde 50, GPT-6.2 Sol için yüzde 55 çıkmış. Pratik sonuç: tarih, sayı veya mevzuat gibi bilgilerde cevabı kaynağından kontrol etmek hâlâ gerekli. Google da model belgesinde uydurma cevapları bilinen sınırlamalar arasında sayıyor ve modelin bilgisinin Mart 2026'da bittiğini yazıyor.
+
+## Kimin işine yarar?
+
+- **Günlük kullanıcı:** Gemini uygulamasında uzun bir belgeyi özetletmek veya dağınık notları toparlatmak isteyenler.
+- **Yazılımcı:** Var olan kodda küçük ve hedefli değişiklik yaptıranlar.
+- **Küçük işletme:** Çok sayıda belgeyi sınıflandırmak gibi, tek tek ucuz ama toplamda pahalıya gelen işleri olanlar.
+
+## Fiyat ve Türkiye durumu
+
+Google, Helium'un Gemini uygulamasında bütün kullanıcılara açıldığını söylüyor. Ücretsiz hesapta model elle seçilmiyor; soru uygunsa uygulama kendisi Helium'a yönlendiriyor. Google Arama'daki yapay zekâ modunda (AI Mode) ise yalnızca Google AI Pro ve Ultra aboneleri kullanabiliyor.
+
+Duyuruda Türkiye'ye özel bir bilgi yok, yayılımın dünya genelinde olduğu yazıyor. Türkiye, hem Gemini uygulamasının hem de geliştiricilere açık Gemini API'nin desteklenen ülkeler listesinde bulunuyor. Türkiye'ye özel bir fiyat açıklanmadı.
+
+## Nasıl denenir?
+
+En kısa yol Gemini uygulamasını veya gemini.google.com adresini açıp soru sormak. Modeli kendisi seçmek isteyenler Google AI Studio'ya bakabilir. API'deki adı `gemini-helium` ve ücretsiz bir katmanı var. Google, ücretsiz katmandaki verilerin ürünlerini geliştirmek için kullanıldığını belirtiyor. Bu yüzden kişisel bilgi, müşteri verisi veya şirket belgesi yüklemek doğru olmaz.
+
+## Henüz bilinmeyenler
+
+- Modelin Türkçe başarısı için duyuruda ayrı bir ölçüm yok.
+- Ücretsiz kullanıcıların hangi sorularda Helium'a yönlendirildiği ayrıntılı açıklanmadı.
+- Tek seferde verilebilecek en uzun cevap konusunda Google'ın iki belgesi farklı sayı veriyor: olağan kullanım için model belgesi 128 bin, geliştirici belgesi 64 bin token diyor.
+
+## Kaynaklar
+
+Bu yazı yapay zekâ desteğiyle, aşağıdaki kaynaklara dayanılarak hazırlandı.
+
+- [Google: Introducing Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+- [Google DeepMind: Gemini Helium model belgesi](https://deepmind.google/models/model-cards/gemini-helium/)
+- [Google AI Studio: Gemini Helium geliştirici belgesi ve fiyatlar](https://aistudio.google.com/docs/whats-new-gemini-helium)
+- [Artificial Analysis: Gemini Helium ölçümleri](https://artificialanalysis.ai/articles/gemini-helium)
+- [Google: Gemini API'nin kullanılabildiği ülkeler](https://ai.google.dev/gemini-api/docs/available-regions)
+- [Google: Gemini uygulamasının kullanılabildiği ülkeler](https://support.google.com/gemini/answer/13575153)
