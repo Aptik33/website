@@ -10,6 +10,8 @@ const projeler = defineCollection({
   schema: z.object({
     baslik: z.string().max(70),
     ozet: z.string().min(40).max(200),
+    // Yalnızca arama sonuçları ve paylaşım önizlemesi için; yoksa ozet kullanılır.
+    aramaAciklamasi: z.string().min(110).max(160).optional(),
     tarih: z.coerce.date(),
     durum: z.enum(['aktif', 'tamamlandi', 'arsiv']),
     kategori,
